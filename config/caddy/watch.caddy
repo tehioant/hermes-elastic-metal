@@ -1,0 +1,48 @@
+{
+	admin off
+	auto_https disable_redirects
+	servers {
+		protocols h1 h2
+	}
+}
+
+# Tailscale Serve forwards raw TCP 443 to loopback only.
+https://emeta-01.tail75b2d8.ts.net:18443 {
+	bind 127.0.0.1
+	tls /etc/caddy/watch/tail.crt /etc/caddy/watch/tail.key
+	reverse_proxy 127.0.0.1:18081
+}
+
+https://watch.antelab.eu:18443 {
+	bind 127.0.0.1
+	tls /etc/caddy/watch/fullchain.pem /etc/caddy/watch/privkey.pem
+	header X-Content-Type-Options nosniff
+	redir / /grafana/ 302
+	redir /grafana /grafana/ 308
+	redir /netdata /netdata/ 308
+	handle /grafana/* {
+		reverse_proxy 127.0.0.1:3001 {
+			header_down Location https://emeta-01.tail75b2d8.ts.net/grafana/ https://watch.antelab.eu/grafana/
+		}
+	}
+	handle /oauth2/* {
+		reverse_proxy 127.0.0.1:4181
+	}
+	handle /netdata/* {
+		forward_auth 127.0.0.1:4181 {
+			uri /oauth2/auth
+			@denied status 401
+			handle_response @denied {
+				redir * /oauth2/start?rd=/netdata/ 302
+			}
+		}
+		uri strip_prefix /netdata
+		reverse_proxy 127.0.0.1:19999 {
+			header_up -Cookie
+			header_up -Authorization
+		}
+	}
+	handle {
+		respond 404
+	}
+}

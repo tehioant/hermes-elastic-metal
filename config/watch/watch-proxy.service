@@ -1,0 +1,17 @@
+[Unit]
+Description=Private watch and legacy tailnet HTTPS
+After=network.target
+[Service]
+User=caddy
+Group=caddy
+ExecStart=/usr/bin/caddy run --config /etc/caddy/watch/watch.caddy --adapter caddyfile
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+Environment=XDG_DATA_HOME=/run/watch-proxy
+Environment=XDG_CONFIG_HOME=/run/watch-proxy
+RuntimeDirectory=watch-proxy
+[Install]
+WantedBy=multi-user.target

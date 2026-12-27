@@ -1,0 +1,11 @@
+[Unit]
+Description=Google authentication for private watch Netdata
+After=network-online.target
+[Service]
+DynamicUser=yes
+EnvironmentFile=/etc/oauth2-proxy/netdata.env
+ExecStart=/usr/local/bin/oauth2-proxy --config=/etc/oauth2-proxy/netdata.cfg --http-address=127.0.0.1:4181 --redirect-url=https://watch.antelab.eu/oauth2/callback --whitelist-domain=watch.antelab.eu --cookie-name=__Host-watch_netdata
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

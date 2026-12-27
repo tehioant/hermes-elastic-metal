@@ -1,0 +1,7 @@
+[Unit]
+Description=Refresh private watch certificates
+After=network-online.target tailscaled.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/watch-renew
+TimeoutStartSec=15min
