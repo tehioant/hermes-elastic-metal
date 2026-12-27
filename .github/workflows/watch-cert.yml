@@ -1,0 +1,35 @@
+name: Watch certificate
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency: watch-certificate
+jobs:
+  issue:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify ACME client and public request
+        run: |
+          curl -fsSL https://github.com/go-acme/lego/releases/download/v5.10.3/lego_v5.10.3_linux_amd64.tar.gz -o lego.tgz
+          echo '7cc659e72831edb002a772269b8c23eddb258f620ab2b3406bda52ea3223aa24  lego.tgz' | sha256sum -c -
+          tar xzf lego.tgz lego
+          openssl req -in config/caddy/watch.csr -noout -verify
+      - name: Issue using DNS-01
+        env:
+          SCW_ACCESS_KEY: ${{ secrets.SCW_ACCESS_KEY }}
+          SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+          SCALEWAY_PROJECT_ID: ${{ secrets.SCW_DEFAULT_PROJECT_ID }}
+        run: |
+          ./lego run --accept-tos --account-id watch --dns scaleway --csr config/caddy/watch.csr --path "$RUNNER_TEMP/acme"
+          cp "$RUNNER_TEMP/acme/certificates/watch.antelab.eu.crt" fullchain.pem
+          openssl verify -verify_hostname watch.antelab.eu -untrusted fullchain.pem fullchain.pem
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: watch-chain
+          path: fullchain.pem
+          if-no-files-found: error
+          retention-days: 30
