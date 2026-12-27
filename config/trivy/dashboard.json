@@ -28,7 +28,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap failed | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap failed | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -92,7 +92,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(last_over_time({job=\"trivy-summary\"} | json | unwrap stamp | __error__=\"\" [35m])) * 1000",
+          "expr": "(last_over_time({job=\"trivy-summary\"} | json | unwrap stamp | __error__=\"\" [35m]) by (job)) * 1000",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -141,7 +141,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(last_over_time({job=\"trivy-summary\"} | json | unwrap db | __error__=\"\" [35m])) * 1000",
+          "expr": "(last_over_time({job=\"trivy-summary\"} | json | unwrap db | __error__=\"\" [35m]) by (job)) * 1000",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -190,7 +190,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(last_over_time({job=\"trivy-summary\"} | json | unwrap oldest | __error__=\"\" [35m]) > 0) * 1000",
+          "expr": "(last_over_time({job=\"trivy-summary\"} | json | unwrap oldest | __error__=\"\" [35m]) by (job) > 0) * 1000",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -239,7 +239,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap critical | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap critical | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -288,7 +288,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap high | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap high | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -337,7 +337,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap medium | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap medium | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -386,7 +386,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap low | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap low | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -435,7 +435,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap unknown | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap unknown | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -484,7 +484,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap image_count | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap image_count | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -533,7 +533,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap critical | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap critical | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -543,7 +543,7 @@
         },
         {
           "refId": "B",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap high | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap high | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -553,7 +553,7 @@
         },
         {
           "refId": "C",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap medium | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap medium | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -563,7 +563,7 @@
         },
         {
           "refId": "D",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap low | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap low | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -610,7 +610,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap fixable | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap fixable | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -620,7 +620,7 @@
         },
         {
           "refId": "B",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap unfixed | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap unfixed | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -667,7 +667,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap host | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap host | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -677,7 +677,7 @@
         },
         {
           "refId": "B",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap images | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap images | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -725,7 +725,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap new | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap new | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -735,7 +735,7 @@
         },
         {
           "refId": "B",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap resolved | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap resolved | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -783,7 +783,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap rank1 | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap rank1 | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -793,7 +793,7 @@
         },
         {
           "refId": "B",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap rank2 | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap rank2 | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -803,7 +803,7 @@
         },
         {
           "refId": "C",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap rank3 | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap rank3 | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -813,7 +813,7 @@
         },
         {
           "refId": "D",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap rank4 | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap rank4 | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
@@ -823,7 +823,7 @@
         },
         {
           "refId": "E",
-          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap rank5 | __error__=\"\" [35m])",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap rank5 | __error__=\"\" [35m]) by (job)",
           "datasource": {
             "type": "loki",
             "uid": "local-loki"
