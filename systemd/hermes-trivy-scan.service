@@ -1,0 +1,34 @@
+[Unit]
+Description=Private package and persistent image inventory
+Requires=hermes-trivy-db.service
+After=hermes-trivy-db.service docker.service
+
+[Service]
+Type=oneshot
+UMask=0077
+CacheDirectory=hermes-trivy
+CacheDirectoryMode=0700
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+NoNewPrivileges=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+CapabilityBoundingSet=
+StandardOutput=null
+StandardError=null
+LimitCORE=0
+Nice=15
+IOSchedulingClass=idle
+CPUQuota=150%
+MemoryMax=3G
+StateDirectory=hermes-trivy
+StateDirectoryMode=0700
+PrivateNetwork=true
+RestrictAddressFamilies=AF_UNIX
+TimeoutStartSec=90min
+RuntimeDirectory=hermes-trivy
+RuntimeDirectoryMode=0700
+Environment=GOMAXPROCS=2 HOME=/run/hermes-trivy DOCKER_CONFIG=/run/hermes-trivy
+ExecStart=/usr/bin/python3 -I -B /opt/hermes-trivy/trivy_scan.py

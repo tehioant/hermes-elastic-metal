@@ -1,0 +1,29 @@
+[Unit]
+Description=Refresh Trivy vulnerability databases
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+UMask=0077
+CacheDirectory=hermes-trivy
+CacheDirectoryMode=0700
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+NoNewPrivileges=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+CapabilityBoundingSet=
+StandardOutput=null
+StandardError=null
+LimitCORE=0
+Nice=15
+IOSchedulingClass=idle
+CPUQuota=150%
+MemoryMax=3G
+TimeoutStartSec=20min
+InaccessiblePaths=-/run/docker.sock -/var/lib/hermes-trivy
+ExecStart=/opt/hermes-trivy/trivy image --cache-dir /var/cache/hermes-trivy --disable-telemetry --skip-version-check --download-db-only
+ExecStart=/opt/hermes-trivy/trivy image --cache-dir /var/cache/hermes-trivy --disable-telemetry --skip-version-check --download-java-db-only

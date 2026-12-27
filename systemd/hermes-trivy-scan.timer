@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily private vulnerability scan
+
+[Timer]
+OnCalendar=*-*-* 04:15:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target
