@@ -1,0 +1,25 @@
+[Unit]
+Description=Publish aggregate security counters and change notifications
+Wants=hermes-trivy-reduce.service
+After=hermes-trivy-reduce.service
+
+[Service]
+Type=oneshot
+UMask=0077
+StateDirectory=hermes-trivy-summary
+StateDirectoryMode=0700
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+InaccessiblePaths=-/run/docker.sock -/var/cache/hermes-trivy -/etc/hermes-host
+MemoryMax=512M
+TimeoutStartSec=90s
+LimitCORE=0
+StandardOutput=null
+StandardError=null
+LoadCredential=alerts:/etc/hermes-host/alerts.env
+InaccessiblePaths=/var/lib/hermes-trivy
+ExecStart=/usr/bin/python3 -I -B /opt/hermes-trivy/trivy_report.py publish

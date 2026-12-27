@@ -1,0 +1,862 @@
+{
+  "uid": "trivy-inventory",
+  "title": "Vulnerability Management · Trivy",
+  "description": "Deduplicated per scope + vulnerability + package. Resolved means no longer observed. First seen starts at baseline. Ranks may change images.",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "refresh": "5m",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Inventory health",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "local-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap failed | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "instant",
+          "legendFormat": "Failed"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "noValue": "No recent data",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Current",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "Check scan",
+                  "color": "red"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value",
+        "graphMode": "none",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 2,
+      "title": "Scan started",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "local-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(last_over_time({job=\"trivy-summary\"} | json | unwrap stamp | __error__=\"\" [35m])) * 1000",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "instant",
+          "legendFormat": "Stamp"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeFromNow",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "noValue": "No recent data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value",
+        "graphMode": "none",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Database updated",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "local-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(last_over_time({job=\"trivy-summary\"} | json | unwrap db | __error__=\"\" [35m])) * 1000",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "instant",
+          "legendFormat": "Db"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeFromNow",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "noValue": "No recent data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value",
+        "graphMode": "none",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 4,
+      "title": "Oldest critical · first seen",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "local-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(last_over_time({job=\"trivy-summary\"} | json | unwrap oldest | __error__=\"\" [35m]) > 0) * 1000",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "instant",
+          "legendFormat": "Oldest"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeFromNow",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "noValue": "None / no data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value",
+        "graphMode": "none",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 5,
+      "title": "Critical",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "local-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap critical | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "instant",
+          "legendFormat": "Critical"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          },
+          "noValue": "No recent data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value",
+        "graphMode": "none",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 6,
+      "title": "High",
+      "gridPos": {
+        "x": 4,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "local-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap high | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "instant",
+          "legendFormat": "High"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          },
+          "noValue": "No recent data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value",
+        "graphMode": "none",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 7,
+      "title": "Medium",
+      "gridPos": {
+        "x": 8,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "local-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap medium | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "instant",
+          "legendFormat": "Medium"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "yellow"
+          },
+          "noValue": "No recent data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value",
+        "graphMode": "none",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 8,
+      "title": "Low",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "local-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap low | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "instant",
+          "legendFormat": "Low"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "noValue": "No recent data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value",
+        "graphMode": "none",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 9,
+      "title": "Unknown",
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "local-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap unknown | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "instant",
+          "legendFormat": "Unknown"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          },
+          "noValue": "No recent data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value",
+        "graphMode": "none",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 10,
+      "title": "Images scanned",
+      "gridPos": {
+        "x": 20,
+        "y": 4,
+        "w": 4,
+        "h": 4
+      },
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "local-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap image_count | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "instant",
+          "legendFormat": "Image Count"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "noValue": "No recent data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value",
+        "graphMode": "none",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 11,
+      "title": "Finding trend · unique per scope and package",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 14,
+        "h": 9
+      },
+      "type": "timeseries",
+      "datasource": {
+        "type": "loki",
+        "uid": "local-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap critical | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "range",
+          "legendFormat": "Critical"
+        },
+        {
+          "refId": "B",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap high | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "range",
+          "legendFormat": "High"
+        },
+        {
+          "refId": "C",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap medium | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "range",
+          "legendFormat": "Medium"
+        },
+        {
+          "refId": "D",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap low | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "range",
+          "legendFormat": "Low"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "No recent data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "showLegend": true,
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "title": "Remediation available",
+      "gridPos": {
+        "x": 14,
+        "y": 8,
+        "w": 10,
+        "h": 9
+      },
+      "type": "timeseries",
+      "datasource": {
+        "type": "loki",
+        "uid": "local-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap fixable | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "range",
+          "legendFormat": "Fixable"
+        },
+        {
+          "refId": "B",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap unfixed | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "range",
+          "legendFormat": "Unfixed"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "No recent data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "showLegend": true,
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "title": "Host vs. all images",
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 12,
+        "h": 5
+      },
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "local-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap host | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "instant",
+          "legendFormat": "Host"
+        },
+        {
+          "refId": "B",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap images | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "instant",
+          "legendFormat": "Images"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "No recent data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 14,
+      "title": "Since preceding inventory",
+      "gridPos": {
+        "x": 12,
+        "y": 17,
+        "w": 12,
+        "h": 5
+      },
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "local-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap new | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "instant",
+          "legendFormat": "New"
+        },
+        {
+          "refId": "B",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap resolved | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "instant",
+          "legendFormat": "Resolved"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "No recent data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "colorMode": "value"
+      }
+    },
+    {
+      "id": 15,
+      "title": "Highest image counts · high + critical · rank, not identity",
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 5
+      },
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "local-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap rank1 | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "instant",
+          "legendFormat": "Rank1"
+        },
+        {
+          "refId": "B",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap rank2 | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "instant",
+          "legendFormat": "Rank2"
+        },
+        {
+          "refId": "C",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap rank3 | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "instant",
+          "legendFormat": "Rank3"
+        },
+        {
+          "refId": "D",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap rank4 | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "instant",
+          "legendFormat": "Rank4"
+        },
+        {
+          "refId": "E",
+          "expr": "last_over_time({job=\"trivy-summary\"} | json | unwrap rank5 | __error__=\"\" [35m])",
+          "datasource": {
+            "type": "loki",
+            "uid": "local-loki"
+          },
+          "queryType": "instant",
+          "legendFormat": "Rank5"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "No recent data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "colorMode": "value"
+      }
+    }
+  ],
+  "tags": [
+    "security",
+    "trivy"
+  ]
+}

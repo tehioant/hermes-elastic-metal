@@ -1,0 +1,25 @@
+[Unit]
+Description=Reduce private inventory to numeric counters
+After=hermes-trivy-scan.service
+
+[Service]
+Type=oneshot
+UMask=0077
+StateDirectory=hermes-trivy-summary
+StateDirectoryMode=0700
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+InaccessiblePaths=-/run/docker.sock -/var/cache/hermes-trivy -/etc/hermes-host
+MemoryMax=512M
+TimeoutStartSec=90s
+LimitCORE=0
+StandardOutput=null
+StandardError=null
+PrivateNetwork=true
+RestrictAddressFamilies=AF_UNIX
+ReadWritePaths=/var/lib/hermes-trivy
+ExecStart=/usr/bin/python3 -I -B /opt/hermes-trivy/trivy_report.py reduce
